@@ -84,8 +84,8 @@ const changePage = (change, numPages) => {
     document.getElementById('filterForm').submit();
 };
 
-const askBeforeDelete = (formId) => {
-    if (confirm('¿Seguro que quieres eliminar el usuario? Este proceso es irreversible.')) {
+const askBeforeDelete = (formId, msg = '¿Seguro que quieres eliminar el usuario? Este proceso es irreversible.') => {
+    if (confirm(msg)) {
         document.getElementById(formId).submit();
     }
 };

@@ -87,7 +87,7 @@
                   </a>
               </li>
               <li class="nav-item">
-                  <a class="nav-link" aria-current="page" href="{{ route('pendiente') }}" target="_self"
+                  <a class="nav-link" aria-current="page" href="{{ route('psycho_citas') }}" target="_self"
                       title="Mis citas">
                       <i class="bi bi-calendar-heart"></i> Mis citas
                   </a>

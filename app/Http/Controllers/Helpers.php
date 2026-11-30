@@ -26,6 +26,11 @@ class Helpers extends Controller
         'online' => 'Virtual',
     ];
 
+    public static array $modalityColors = [
+        'in_person' => 'type-badge-presencial',
+        'online' => 'type-badge-virtual',
+    ];
+
     public static function emptyToNull(string | null $cadena): string | null
     {
         return trim($cadena) === '' ? null : trim($cadena);

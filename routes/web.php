@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PsychologistController;
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\PatientController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -175,9 +176,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/psycho-dashboard', [PsychologistController::class, 'index'])->name('psycho_dashboard');
 
+    /* PACIENTES */
     Route::get('/psycho-pacientes', [PatientController::class, 'findAll'])->name('psycho_pacientes');
 
     Route::get('/reporte-paciente/{patient}', [PatientController::class, 'report'])->name('reporte_paciente')->where('patient', '[0-9]+');
+    /* PACIENTES */
+
+    /* CITAS */
+    Route::get('/psycho-citas', [AppointmentController::class, 'findAll'])->name('psycho_citas');
+
+    Route::delete('/delete-appointment/{appointment}', [AppointmentController::class, 'destroy'])->where('appointment', '[0-9]+')->name('delete_appointment');
+    /* CITAS */
 
     Route::get('/pendiente', function () {
         return 'Pendiente';
