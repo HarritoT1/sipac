@@ -5,9 +5,70 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Appointment;
+use App\Http\Requests\CreateAppointmentRequest;
+use App\Models\Notification;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AppointmentController extends Controller
 {
+
+    public function store(CreateAppointmentRequest $request)
+    {
+        $userAuth = Auth::user();
+        $userAuth->load('psychologist');
+
+        abort_if(!$userAuth->psychologist, 403, 'Acceso denegado.');
+
+        $data = $request->validated();
+
+        $data['psychologist_id'] = $userAuth->psychologist->id;
+
+        $startAt = Carbon::parse($data['scheduled_at']);
+        $finishAt = $startAt->copy()->addMinutes((int) $data['duration']);
+
+        $appointments = Appointment::where('psychologist_id', $userAuth->psychologist->id)
+            ->whereDate('scheduled_at', '>=', $startAt->copy()->startOfDay())
+            ->where('status', 'scheduled')
+            ->get();
+
+        $conflictingAppointment = $appointments->first(function (Appointment $appointment) use ($startAt, $finishAt) {
+            $existingStart = $appointment->scheduled_at;
+            $existingFinish = $appointment->scheduled_at->copy()->addMinutes($appointment->duration);
+
+            // Retorna true si los rangos chocan (permite que una cita empiece justo cuando termina otra).
+            return $startAt->lt($existingFinish) && $finishAt->gt($existingStart);
+        });
+
+        if ($conflictingAppointment) {
+            // Hay choque de horario:
+            $startConflicting = $conflictingAppointment->scheduled_at->locale('es')->isoFormat('DD/MM/YYYY HH:mm');
+            $finishConflicting = $conflictingAppointment->scheduled_at->copy()->addMinutes($conflictingAppointment->duration)->locale('es')->isoFormat('DD/MM/YYYY HH:mm');
+
+            return redirect()->back()->withInput()->withErrors(['error' => 'El horario de la cita que intenta crear, se superpone con su cita programada para el: ' . $startConflicting . ' que finaliza el: ' . $finishConflicting . '.']);
+        }
+
+        try {
+            $newAppointment = DB::transaction(function () use ($data) {
+                $temp = Appointment::create($data);
+
+                // Creando notificación de cita 24 horas antes, solo si para la cita recién creada faltan más o igual a 24 horas.
+                if (now()->diffInHours($temp->scheduled_at) >= 24) {
+                    Notification::create([
+                        'day_of_notification' => $temp->scheduled_at->copy()->subDay(),
+                        'appointment_id' => $temp->id
+                    ]);
+                }
+
+                return $temp;
+            });
+        } catch (\Throwable $th) {
+            return redirect()->back()->withErrors(['error' => 'La cita no pudo ser creada, intente nuevamente.']);
+        }
+
+        return redirect()->back()->with('message', "Cita creada exitosamente.");
+    }
+
     public function findAll(Request $request)
     {
         $userAuth = Auth::user();
@@ -89,7 +150,7 @@ class AppointmentController extends Controller
         try {
             $appointment->delete();
         } catch (\Throwable $th) {
-            return redirect()->back()->withErrors('error', 'La cita no pudo ser eliminada, intente nuevamente.');
+            return redirect()->back()->withErrors(['error' => 'La cita no pudo ser eliminada, intente nuevamente.']);
         }
 
         return redirect()->route('psycho_citas')->with('message', "Cita eliminada exitosamente.");

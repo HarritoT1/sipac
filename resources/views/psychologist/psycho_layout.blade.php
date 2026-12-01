@@ -93,7 +93,7 @@
                   </a>
               </li>
               <li class="nav-item">
-                  <a class="nav-link" href="{{ route('pendiente') }}" target="_self" title="Registrar cita">
+                  <a class="nav-link" href="{{ route('registrar_cita') }}" target="_self" title="Registrar cita">
                       <i class="bi bi-calendar-check"></i> Registrar cita
                   </a>
               </li>

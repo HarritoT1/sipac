@@ -26,7 +26,7 @@
                 pacientes.</p>
         </div>
         <a class="btn btn-custom-red px-4 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2" target="_self"
-            href="{{ route('pendiente') }}" title="Registrar cita">
+            href="{{ route('registrar_cita') }}" title="Registrar cita">
             <i class="bi bi-plus-lg text-white" style="transform: translate(-1px, -2px);"></i> Registrar Cita
         </a>
     </div>

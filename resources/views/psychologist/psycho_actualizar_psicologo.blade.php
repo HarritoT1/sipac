@@ -1,7 +1,7 @@
-@extends('admin.admin_layout')
+@extends('psychologist.psycho_layout')
 @section('content')
     <script>
-        document.querySelector('a[title="Usuarios"]').classList.add('active');
+        document.querySelector('a[title="{{ $userAuth->name }}"]').classList.add('active');
     </script>
 
     <!-- Encabezado superior -->

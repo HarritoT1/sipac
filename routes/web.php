@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use App\Http\Controllers\Helpers;
 use App\Models\User;
+use App\Models\Patient;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
@@ -186,6 +187,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/psycho-citas', [AppointmentController::class, 'findAll'])->name('psycho_citas');
 
     Route::delete('/delete-appointment/{appointment}', [AppointmentController::class, 'destroy'])->where('appointment', '[0-9]+')->name('delete_appointment');
+
+    Route::get('/registrar-cita', function () {
+        $userAuth = Auth::user();
+        $userAuth->load(['psychologist']);
+
+        abort_if(!$userAuth->psychologist, 403, 'Acceso denegado.');
+
+        // Pasandole los pacientes activos y visibles.
+        $patients = Patient::with('user')->whereHas('user', function ($query) {
+            $query->where('is_active', true)->where('is_visible', true);
+        })->get();
+
+        //dd($patients);
+
+        return view('psychologist.psycho_registrar_cita')->with('userAuth', $userAuth)->with('patients', $patients);
+    })->name('registrar_cita');
+
+    Route::post('/store-appointment', [AppointmentController::class, 'store'])->name('store_appointment');
     /* CITAS */
 
     Route::get('/pendiente', function () {
