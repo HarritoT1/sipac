@@ -111,12 +111,6 @@
                         </ul>
                     </div>
                 @endif
-
-                @if (session('message'))
-                    <div class="alert alert-success mt-3" role="alert">
-                        {{ session('message') }}
-                    </div>
-                @endif
             </div>
         </div>
     </div>
