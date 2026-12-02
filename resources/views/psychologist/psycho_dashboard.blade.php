@@ -64,7 +64,8 @@
                         <div class="d-flex justify-content-between align-items-center pt-2">
                             <span class="status-badge {{ $statusColors[$beforeAppointment->status] }}"
                                 style="width:40%;">{{ $status[$beforeAppointment->status] }}</span>
-                            <a href="#" class="link-detail">Ver Detalles</a>
+                            <a href="{{ route('query_appointment', $beforeAppointment->id) }}" class="link-detail">Ver
+                                Detalles</a>
                         </div>
                     </div>
                 @else
@@ -102,7 +103,8 @@
                         <div class="d-flex justify-content-between align-items-center pt-2">
                             <span class="status-badge {{ $statusColors[$actualAppointment->status] }}"
                                 style="width:40%;">{{ $status[$actualAppointment->status] }}</span>
-                            <a href="#" class="link-detail">Ver Detalles</a>
+                            <a href="{{ route('query_appointment', $actualAppointment->id) }}" class="link-detail">Ver
+                                Detalles</a>
                         </div>
                     </div>
                 @else
@@ -140,7 +142,8 @@
                         <div class="d-flex justify-content-between align-items-center pt-2">
                             <span class="status-badge {{ $statusColors[$nextAppointment->status] }}"
                                 style="width:40%;">{{ $status[$nextAppointment->status] }}</span>
-                            <a href="#" class="link-detail">Ver Detalles</a>
+                            <a href="{{ route('query_appointment', $nextAppointment->id) }}" class="link-detail">Ver
+                                Detalles</a>
                         </div>
                     </div>
                 @else

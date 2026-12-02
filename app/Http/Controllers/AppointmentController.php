@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Appointment;
 use App\Http\Requests\CreateAppointmentRequest;
+use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Notification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,72 @@ class AppointmentController extends Controller
             return redirect()->back()->withErrors(['error' => 'La cita no pudo ser creada, intente nuevamente.']);
         }
 
-        return redirect()->back()->with('message', "Cita creada exitosamente.");
+        return redirect()->route('query_appointment', $newAppointment->id)->with('message', 'Cita creada exitosamente.');
+    }
+
+    public function show(Appointment $appointment)
+    {
+        $appointment->load('psychologist.user', 'patient.user', 'session_record');
+
+        $data = [
+            'status' => Helpers::$status,
+            'statusColors' => Helpers::$statusColors,
+            'modality' => Helpers::$modality,
+            'modalityColors' => Helpers::$modalityColors
+        ];
+
+        $view = null;
+
+        $userAuth = Auth::user();
+        $userAuth->load('role', 'psychologist', 'patient');
+
+        // Decide que vista mostrar dependiendo del rol del usuario autenticado.
+        switch ($userAuth->role->slug) {
+            case 'psychologist':
+                $view = 'psychologist.psycho_detalle_cita';
+                break;
+            case 'patient':
+                $view = 'patient.patient_detalle_cita';
+                break;
+            default:
+                abort(403, 'Acceso denegado.');
+                break;
+        }
+
+        //dd($userAuth);
+        return view($view)->with('appointment', $appointment)->with('userAuth', $userAuth)->with($data);
+    }
+
+    public function showUpdate(Appointment $appointment)
+    {
+        $appointment->load('patient.user');
+
+        $userAuth = Auth::user();
+        $userAuth->load('psychologist');
+
+        abort_if(!$userAuth->psychologist, 403, 'Acceso denegado.');
+
+        //dd($userAuth);
+        return view('psychologist.psycho_actualizar_cita')->with('appointment', $appointment)->with('userAuth', $userAuth);
+    }
+
+    public function update(Appointment $appointment, UpdateAppointmentRequest $request)
+    {
+        $data = $request->validated();
+
+        try {
+            DB::transaction(function () use ($data, $appointment) {
+                if ($data['status'] !== 'scheduled' && $appointment->notification) {
+                    // la notificación tiene sentido solo si la cita está programada, si se cancela, se completa o inasistio el paciente, la notificación ya no tiene sentido.
+                    $appointment->notification->delete();
+                }
+                $appointment->update($data);
+            });
+        } catch (\Throwable $th) {
+            return redirect()->back()->withErrors(['error' => 'La cita no pudo ser actualizada, intente nuevamente.']);
+        }
+
+        return redirect()->route('query_appointment', $appointment->id)->with('message', 'Cita actualizada exitosamente.');
     }
 
     public function findAll(Request $request)

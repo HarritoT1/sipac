@@ -173,6 +173,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     /*PACIENTES*/
 });
 
+/*** PSYCHOLOGIST AND PATIENT */
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/query-appointment/{appointment}', [AppointmentController::class, 'show'])->name('query_appointment')->where('appointment', '[0-9]+');
+});
+
 /**** PSYCHOLOGIST ****/
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/psycho-dashboard', [PsychologistController::class, 'index'])->name('psycho_dashboard');
@@ -205,6 +210,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('registrar_cita');
 
     Route::post('/store-appointment', [AppointmentController::class, 'store'])->name('store_appointment');
+
+    Route::get('/update-appointment/{appointment}', [AppointmentController::class, 'showUpdate'])->name('update_appointment')->where('appointment', '[0-9]+');
+
+    Route::put('/update-appointment/{appointment}', [AppointmentController::class, 'update'])->name('update_appointment')->where('appointment', '[0-9]+');
     /* CITAS */
 
     Route::get('/pendiente', function () {

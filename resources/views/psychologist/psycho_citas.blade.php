@@ -150,7 +150,7 @@
                                 <td>
                                     <div class="text-center row row-cols-1 row-cols-md-2 justify-content-center g-1">
                                         <a class="btn btn-sm btn-light text-secondary" title="Ver detalle"
-                                            href="{{ route('pendiente') }}" target="_self"><i
+                                            href="{{ route('query_appointment', $appointment->id) }}" target="_self"><i
                                                 class="bi bi-eye-fill"></i></a>
                                         <form id="destroy_{{ $appointment->id }}" method="POST"
                                             action="{{ route('delete_appointment', $appointment->id) }}"
@@ -174,7 +174,7 @@
             <!-- Paginación -->
             <div class="d-flex justify-content-between align-items-center p-3 border-top flex-wrap gap-3">
                 <span class="text-secondary small">Mostrando {{ ($appointments->currentPage() - 1) * 6 + 1 }} a
-                    {{ $appointments->currentPage() * 6 > $appointments->total() ? $appointments->total() : $users->currentPage() * 6 }}
+                    {{ $appointments->currentPage() * 6 > $appointments->total() ? $appointments->total() : $appointments->currentPage() * 6 }}
                     de
                     {{ $appointments->total() }}
                     usuarios resultantes</span>

@@ -55,12 +55,14 @@
                             <label for="scheduled_at" class="form-label">Fecha y hora de la Cita</label>
                             <input type="datetime-local" id="scheduled_at" name="scheduled_at"
                                 value="{{ old('scheduled_at') }}" class="form-control text-uppercase" required />
+                            <div class="invalid-feedback">Ingresa la fecha y hora de la cita.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="duration" class="form-label">Duración (minutos), determinará su
                                 disponibilidad</label>
                             <input type="number" id="duration" name="duration" class="form-control"
                                 value="{{ old('duration') }}" min="15" max="255" step="1" required />
+                            <div class="invalid-feedback">Ingresa la duración de la cita (15 - 255 minutos).</div>
                         </div>
                     </div>
 
@@ -68,7 +70,6 @@
                     <div class="mb-4 text-center">
                         <label class="form-label d-block mb-3">Modalidad</label>
                         <div class="d-flex justify-content-center align-items-center gap-4">
-
                             <div class="form-check d-flex align-items-center gap-2">
                                 <input class="form-check-input" type="radio" name="modality" id="modalidadPresencial"
                                     @checked(old('modality') == 'in_person') value="in_person" required />
@@ -91,6 +92,7 @@
                         <label for="reason" class="form-label">Motivo de la Cita</label>
                         <textarea id="reason" name="reason" class="form-control" rows="4"
                             placeholder="Escriba el motivo de la cita..." required minlength="5" maxlength="5000">{{ old('reason') }}</textarea>
+                        <div class="invalid-feedback">Ingresa el motivo de la cita.</div>
                     </div>
 
                     <!-- Botones de Acción -->
