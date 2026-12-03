@@ -138,9 +138,9 @@ class AppointmentController extends Controller
     public function findAll(Request $request)
     {
         $userAuth = Auth::user();
-        $userAuth->load('psychologist');
+        $userAuth->load(['role', 'psychologist', 'patient']);
 
-        abort_if(!$userAuth->psychologist, 403, 'Acceso denegado.');
+        abort_if(!$userAuth->psychologist && !$userAuth->patient, 403, 'Acceso denegado.');
 
         // Sanitización previa.
         $request->merge([
@@ -176,9 +176,15 @@ class AppointmentController extends Controller
 
         $appointmentsQuery = Appointment::query();
 
-        $appointmentsQuery->join('patients', 'appointments.patient_id', '=', 'patients.id')->join('users', 'patients.user_id', '=', 'users.id');
+        if ($userAuth->psychologist) {
+            $appointmentsQuery->join('patients', 'appointments.patient_id', '=', 'patients.id')->join('users', 'patients.user_id', '=', 'users.id');
 
-        $appointmentsQuery->where('appointments.psychologist_id', $userAuth->psychologist->id);
+            $appointmentsQuery->where('appointments.psychologist_id', $userAuth->psychologist->id);
+        } else {
+            $appointmentsQuery->join('psychologists', 'appointments.psychologist_id', '=', 'psychologists.id')->join('users', 'psychologists.user_id', '=', 'users.id');
+
+            $appointmentsQuery->where('appointments.patient_id', $userAuth->patient->id);
+        }
 
         $appointmentsQuery->orderBy('appointments.scheduled_at', 'desc');
 
@@ -201,7 +207,21 @@ class AppointmentController extends Controller
 
         //dd($appointments->items());
 
-        return view('psychologist.psycho_citas', [
+        $view = null;
+
+        switch ($userAuth->role->slug) {
+            case 'psychologist':
+                $view = 'psychologist.psycho_citas';
+                break;
+            case 'patient':
+                $view = 'patient.patient_citas';
+                break;
+            default:
+                abort(403, 'Acceso denegado.');
+                break;
+        }
+
+        return view($view, [
             'userAuth' => $userAuth,
             'appointments' => $appointments,
             'status' => Helpers::$status,

@@ -55,7 +55,7 @@ class SessionRecordController extends Controller
 
         $patientSessionNumber = $patientSessions->firstWhere('id', $sessionRecord->id)?->number;
 
-        //dd($patientSessionNumber);
+        //dd($patientSessions);
 
         if (!$patientSessionNumber) {
             return redirect()->back()->withErrors(['error' => 'No se encontró la sesión terapéutica solicitada.']);

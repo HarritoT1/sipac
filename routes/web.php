@@ -128,7 +128,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
-        return redirect('/psycho-dashboard');
+        return redirect('/dashboard');
     })->middleware('signed')->name('verification.verify');
 
     Route::post('/email/verification-notification', function (Request $request) {
@@ -175,10 +175,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     /*PACIENTES*/
 });
 
+/**** PATIENT ****/
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/patient-dashboard', [PatientController::class, 'index'])->name('patient_dashboard');
+
+    Route::get('/pendiente', function () {
+        return 'Pendiente';
+    })->name('pendiente');
+});
+
 /*** PSYCHOLOGIST AND PATIENT */
 Route::middleware(['auth', 'verified'])->group(function () {
     /* CITAS */
     Route::get('/query-appointment/{appointment}', [AppointmentController::class, 'show'])->name('query_appointment')->where('appointment', '[0-9]+');
+
+    Route::get('/psycho-citas', [AppointmentController::class, 'findAll'])->name('psycho_citas');
     /* CITAS */
 
     /* SESSIONS */
@@ -197,8 +208,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     /* PACIENTES */
 
     /* CITAS */
-    Route::get('/psycho-citas', [AppointmentController::class, 'findAll'])->name('psycho_citas');
-
     Route::delete('/delete-appointment/{appointment}', [AppointmentController::class, 'destroy'])->where('appointment', '[0-9]+')->name('delete_appointment');
 
     Route::get('/registrar-cita', function () {
@@ -247,10 +256,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::delete('/delete-session/{sessionRecord}', [SessionRecordController::class, 'destroy'])->where('sessionRecord', '[0-9]+')->name('delete_session');
     /* SESSIONS */
-
-    Route::get('/pendiente', function () {
-        return 'Pendiente';
-    })->name('pendiente');
 });
 
 /**** ADMIN AND PSYCHOLOGIST ****/

@@ -75,7 +75,7 @@
                     required maxlength="255" value="" />
                 <span onclick="togglePassword()">
                     <img src="{{ asset('img/eye.png') }}" alt="toggle_pass" class="imageResponsive"
-                        style="width: 1.2rem; position: absolute; top: 50%; right: 20px; cursor: pointer; border-radius: 100%; background-color: transparent;">
+                        style="width: 1.2rem; position: absolute; right: 10px; cursor: pointer; border-radius: 100%; background-color: transparent; top: 55%;">
                 </span>
                 <div class="invalid-feedback">
                     Ingresa una contraseña válida.

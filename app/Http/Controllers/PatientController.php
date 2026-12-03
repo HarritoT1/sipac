@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Patient;
+use App\Models\Appointment;
 use App\Http\Requests\CreatePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +22,42 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class PatientController extends Controller
 {
+    public function index(Request $request)
+    {
+        $userAuth = Auth::user();
+        $userAuth->load('patient');
+
+        abort_if(!$userAuth->patient, 403, 'Acceso denegado.');
+
+        //Proxima cita respecto al momento actual.
+        $actualAppointment = Appointment::with('psychologist.user')->where('patient_id', $userAuth->patient->id)->where('scheduled_at', '>', now())->orderBy('scheduled_at', 'asc')->first();
+        $nextAppointment = null;
+        $beforeAppointment = null;
+
+        if (isset($actualAppointment)) {
+            $nextAppointment = Appointment::with('psychologist.user')->where('patient_id', $userAuth->patient->id)->where('scheduled_at', '>', $actualAppointment->scheduled_at)->orderBy('scheduled_at', 'asc')->first();
+        }
+
+        if (isset($actualAppointment)) {
+            $beforeAppointment = Appointment::with('psychologist.user')->where('patient_id', $userAuth->patient->id)->where('scheduled_at', '<', $actualAppointment->scheduled_at)->latest('scheduled_at')->first();
+        } else {
+            $beforeAppointment = Appointment::with('psychologist.user')->where('patient_id', $userAuth->patient->id)->latest('scheduled_at')->first();
+        }
+
+        $cancelledAppointments = Appointment::where('patient_id', $userAuth->patient->id)->where('status', 'cancelled')->count();
+        $completedAppointments = Appointment::where('patient_id', $userAuth->patient->id)->where('status', 'completed')->count();
+        $pendingAppointments = Appointment::where('patient_id', $userAuth->patient->id)->where('status', 'scheduled')->count();
+
+        $lastSession = SessionRecord::with('appointment.psychologist.user')->whereHas('appointment', function ($query) use ($userAuth) {
+            $query->where('patient_id', $userAuth->patient->id);
+        })->latest()->first();
+
+        $data = compact('userAuth', 'actualAppointment', 'nextAppointment', 'beforeAppointment', 'cancelledAppointments', 'completedAppointments', 'pendingAppointments', 'lastSession');
+
+        //dd($data);
+        return view('patient.patient_dashboard', $data)->with('status', Helpers::$status)->with('statusColors', Helpers::$statusColors)->with('modality', Helpers::$modality);
+    }
+
     public function show(Patient $patient, Request $request)
     {
         $patient->load(['user', 'emergency_contacts']);

@@ -201,7 +201,8 @@
         <div class="custom-card p-4 mb-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h5 class="fw-bold mb-0" style="font-size: 1rem;">Detalles de la Última Sesión Registrada</h5>
-                <a href="{{ route('pendiente') }}" target="_self" class="link-detail">Ver detalle de la sesión</a>
+                <a href="{{ route('query_session', $lastSession->id) }}" target="_self" class="link-detail">Ver detalle
+                    de la sesión</a>
             </div>
 
             <div class="d-flex align-items-center flex-wrap gap-4">
