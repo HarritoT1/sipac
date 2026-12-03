@@ -77,7 +77,7 @@
                 <div class="custom-card p-4 h-100">
                     <h6 class="fw-bold text-dark mb-3">Historial clínico</h6>
                     <p class="text-secondary small mb-0 lh-base">
-                        {{ $sessionRecord->clinical_history }}
+                        {{ $sessionRecord->clinical_history ?? 'Sin historial clínico.' }}
                     </p>
                 </div>
             </div>
@@ -87,7 +87,7 @@
                 <div class="custom-card p-4 h-100">
                     <h6 class="fw-bold text-dark mb-3">Tratamiento asignado</h6>
                     <p class="text-secondary small mb-0 lh-base">
-                        {{ $sessionRecord->treatment }}
+                        {{ $sessionRecord->treatment ?? 'Sin tratamiento asignado.' }}
                     </p>
                 </div>
             </div>
@@ -97,7 +97,7 @@
                 <div class="custom-card p-4 h-100">
                     <h6 class="fw-bold text-dark mb-3">Medicamentos incluidos en el tratamiento asignado</h6>
                     <p class="text-secondary small mb-0 lh-base">
-                        {{ $sessionRecord->medications }}
+                        {{ $sessionRecord->medications ?? 'Sin medicamentos asignados.' }}
                     </p>
                 </div>
             </div>
@@ -117,7 +117,7 @@
                 <div class="rounded-4 p-4 shadow-sm h-100 border-0" style="background-color: #fce7b8;">
                     <h6 class="fw-bold mb-3" style="color: #b45309;">Notas de la sesión</h6>
                     <p class="mb-0 small lh-base" style="color: #78350f;">
-                        {{ $sessionRecord->therapy_notes }}
+                        {{ $sessionRecord->therapy_notes ?? 'Sin notas de la sesión.' }}
                     </p>
                 </div>
             </div>
@@ -135,7 +135,8 @@
                 </button>
             </form>
 
-            <a href="registrar-sesion-clinica.html" class="btn btn-outline-edit px-4 py-2" style="width: auto;">
+            <a href="{{ route('update_session', $sessionRecord->id) }}" class="btn btn-outline-edit px-4 py-2"
+                style="width: auto;">
                 <i class="bi bi-pencil-square me-2" style="transform: translateY(-2px);"></i>Editar Sesión
             </a>
         </div>

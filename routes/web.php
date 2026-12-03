@@ -183,8 +183,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     /* SESSIONS */
     Route::get('/query-session/{sessionRecord}', [SessionRecordController::class, 'show'])->name('query_session')->where('sessionRecord', '[0-9]+');
-
-    Route::delete('/delete-session/{sessionRecord}', [SessionRecordController::class, 'destroy'])->where('sessionRecord', '[0-9]+')->name('delete_session');
     /* SESSIONS */
 });
 
@@ -242,6 +240,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('registrar_session')->where('appointment', '[0-9]+');
 
     Route::post('/store-session', [SessionRecordController::class, 'store'])->name('store_session');
+
+    Route::get('/update-session/{sessionRecord}', [SessionRecordController::class, 'showUpdate'])->name('update_session')->where('sessionRecord', '[0-9]+');
+
+    Route::put('/update-session/{sessionRecord}', [SessionRecordController::class, 'update'])->name('update_session')->where('sessionRecord', '[0-9]+');
+
+    Route::delete('/delete-session/{sessionRecord}', [SessionRecordController::class, 'destroy'])->where('sessionRecord', '[0-9]+')->name('delete_session');
     /* SESSIONS */
 
     Route::get('/pendiente', function () {

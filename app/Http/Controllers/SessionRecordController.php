@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\CreateSessionRecordRequest;
+use App\Http\Requests\UpdateSessionRecordRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Appointment;
 use App\Models\SessionRecord;
@@ -85,6 +86,30 @@ class SessionRecordController extends Controller
 
         //dd($userAuth);
         return view($view)->with('sessionRecord', $sessionRecord)->with('userAuth', $userAuth)->with($data)->with('patientSessionNumber', $patientSessionNumber);
+    }
+
+    public function showUpdate(SessionRecord $sessionRecord)
+    {
+        $sessionRecord->load('appointment.patient.user');
+
+        $userAuth = Auth::user();
+        $userAuth->load('psychologist');
+
+        abort_if(!$userAuth->psychologist, 403, 'Acceso denegado.');
+
+        return view('psychologist.psycho_actualizar_session')->with('sessionRecord', $sessionRecord)->with('userAuth', $userAuth);
+    }
+
+    public function update(SessionRecord $sessionRecord, UpdateSessionRecordRequest $request)
+    {
+        $data = $request->validated();
+        try {
+            $sessionRecord->update($data);
+        } catch (\Throwable $th) {
+            redirect()->back()->withErrors(['error' => 'Ocurrio un error al actualizar la sesión terapéutica. Por favor, inténtelo nuevamente.']);
+        }
+
+        return redirect()->route('query_session', ['sessionRecord' => $sessionRecord->id])->with('success', 'Actualización de sesión terapéutica exitosa.');
     }
 
     public function destroy(SessionRecord $sessionRecord)
