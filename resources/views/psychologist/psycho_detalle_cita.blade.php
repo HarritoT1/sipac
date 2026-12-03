@@ -135,12 +135,13 @@
 
                 @case('completed')
                     @if ($appointment->session_record)
-                        <a href="{{ route('pendiente') }}" class="link-detail" style="width: auto;" target="_self">
+                        <a href="{{ route('query_session', $appointment->session_record->id) }}" class="link-detail"
+                            style="width: auto;" target="_self">
                             Ir al registro de la sesión clinica
                         </a>
                     @else
-                        <a href="{{ route('pendiente') }}" class="btn btn-custom-red px-4 py-2" style="width: auto;"
-                            target="_self">Registrar
+                        <a href="{{ route('registrar_session', $appointment->id) }}" class="btn btn-custom-red px-4 py-2"
+                            style="width: auto;" target="_self">Registrar
                             sesión clinica</a></a>
                     @endif
                 @break

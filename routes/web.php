@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\SessionRecordController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PsychologistController;
 use App\Http\Controllers\AppointmentController;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Password;
 use App\Http\Controllers\Helpers;
 use App\Models\User;
 use App\Models\Patient;
+use App\Models\Appointment;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
@@ -175,7 +177,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 /*** PSYCHOLOGIST AND PATIENT */
 Route::middleware(['auth', 'verified'])->group(function () {
+    /* CITAS */
     Route::get('/query-appointment/{appointment}', [AppointmentController::class, 'show'])->name('query_appointment')->where('appointment', '[0-9]+');
+    /* CITAS */
+
+    /* SESSIONS */
+    Route::get('/query-session/{sessionRecord}', [SessionRecordController::class, 'show'])->name('query_session')->where('sessionRecord', '[0-9]+');
+
+    Route::delete('/delete-session/{sessionRecord}', [SessionRecordController::class, 'destroy'])->where('sessionRecord', '[0-9]+')->name('delete_session');
+    /* SESSIONS */
 });
 
 /**** PSYCHOLOGIST ****/
@@ -215,6 +225,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('/update-appointment/{appointment}', [AppointmentController::class, 'update'])->name('update_appointment')->where('appointment', '[0-9]+');
     /* CITAS */
+
+    /* SESSIONS */
+    Route::get('/registrar-session/{appointment}', function (Appointment $appointment) {
+        $userAuth = Auth::user();
+        $userAuth->load(['psychologist']);
+
+        abort_if(!$userAuth->psychologist, 403, 'Acceso denegado.');
+
+        // Si la cita no pertenece al psicólogo autenticado, se le deniega el acceso.
+        abort_if($appointment->psychologist_id !== $userAuth->psychologist->id, 403, 'Acceso denegado.');
+
+        $appointment->load('patient.user');
+
+        return view('psychologist.psycho_registrar_session')->with('appointment', $appointment)->with('userAuth', $userAuth);
+    })->name('registrar_session')->where('appointment', '[0-9]+');
+
+    Route::post('/store-session', [SessionRecordController::class, 'store'])->name('store_session');
+    /* SESSIONS */
 
     Route::get('/pendiente', function () {
         return 'Pendiente';
