@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Notification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AppointmentController extends Controller
 {
@@ -240,5 +241,17 @@ class AppointmentController extends Controller
         }
 
         return redirect()->route('psycho_citas')->with('message', "Cita eliminada exitosamente.");
+    }
+
+    public function report(Appointment $appointment)
+    {
+        $appointment->load(['patient.user', 'psychologist.user']);
+
+        $appointment->psychologist->specialty = implode(' / ', explode(',', $appointment->psychologist->specialty));
+
+        $pdf = Pdf::loadView('pdfs.cita', ['appointment' => $appointment, 'status' => Helpers::$status, 'modality' => Helpers::$modality]);
+
+        // Para abrirlo en el navegador:
+        return $pdf->stream('cita_' . $appointment->scheduled_at->format('Y_m_d_H_i') . '.pdf');
     }
 }

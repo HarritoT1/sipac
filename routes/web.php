@@ -179,9 +179,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/patient-dashboard', [PatientController::class, 'index'])->name('patient_dashboard');
 
-    Route::get('/pendiente', function () {
-        return 'Pendiente';
-    })->name('pendiente');
+    Route::get('/reporte-cita/{appointment}', [AppointmentController::class, 'report'])->name('reporte_cita')->where('appointment', '[0-9]+');
 });
 
 /*** PSYCHOLOGIST AND PATIENT */

@@ -116,8 +116,8 @@
             @endif
 
             @if ($appointment->status === 'scheduled')
-                <a href="{{ route('pendiente') }}" class="btn btn-custom-red px-4 py-2" style="width: auto;"
-                    target="_self">Generar comprobante de la cita (.pdf)</a></a>
+                <a href="{{ route('reporte_cita', $appointment->id) }}" class="btn btn-custom-red px-4 py-2"
+                    style="width: auto;" target="_blank">Generar comprobante de la cita (.pdf)</a></a>
             @endif
         </div>
     </div>

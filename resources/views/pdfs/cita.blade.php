@@ -1,25 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 
-@php
-    $obj = (object) [
-        'nombre' => 'Juan Pérez',
-        'curp' => 'PEPJ800101HDFRRL09',
-        'correo' => 'juan.perez@example.com',
-        'telefono' => '555-123-4567',
-        'fecha_cita' => '2024-06-15',
-        'hora_cita' => '10:30 AM',
-        'duracion' => '1 hora',
-        'modalidad' => 'Presencial',
-        'estado' => 'Confirmada',
-        'cedula_profesional' => '1234567',
-        'especialidad' => 'Psicología Clínica',
-    ];
-@endphp
-
 <head>
-    <meta charset="UTF-8">
-    <title>Cita</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SIPAC - Sistema de Atención Psicológica Comunitaria" />
+    <meta name="author" content="Ing. Karina Sayuri Diaz Martinez" />
+    <link rel="icon" href="{{ public_path('img/logo_without_back.png') }}" />
+
+    <title>{{ config('app.name', 'SIPAC') }}</title>
 
     <style>
         @page {
@@ -131,6 +120,18 @@
             border: 1px solid #D8A0A0;
         }
 
+        .tag-blue {
+            background-color: #aec9ee;
+            color: #3984e4;
+            border: 1px solid #3984e4;
+        }
+
+        .tag-green {
+            background-color: #dbf0d8;
+            color: #2ba61a;
+            border: 1px solid #2ba61a;
+        }
+
         .section-box {
             border: 1px solid #D6B6B6;
             padding: 18px;
@@ -201,18 +202,18 @@
         <table class="logo-table">
             <tr>
                 <td>
-                    <img src="{{ asset('img/cdmx.jpeg') }}" alt="Logo CDMX" class="logo">
+                    <img src="{{ public_path('img/cdmx.jpeg') }}" alt="Logo CDMX" class="logo">
                 </td>
                 <td>
-                    <img src="{{ asset('img/logo_tlahuac.svg') }}" alt="Logo Tláhuac" class="logo">
-                </td>
-                <td>
-                    <!-- Es preferible utilizar PNG si el SVG no se renderiza -->
-                    <img src="{{ asset('img/tlahuac.jpeg') }}" alt="Logo de la alcaldía" class="logo">
+                    <img src="{{ public_path('img/logo_tlahuac.svg') }}" alt="Logo Tláhuac" class="logo">
                 </td>
                 <td>
                     <!-- Es preferible utilizar PNG si el SVG no se renderiza -->
-                    <img src="{{ asset('img/2026.jpeg') }}" alt="Logo de la alcaldía" class="logo">
+                    <img src="{{ public_path('img/tlahuac.jpeg') }}" alt="Logo de la alcaldía" class="logo">
+                </td>
+                <td>
+                    <!-- Es preferible utilizar PNG si el SVG no se renderiza -->
+                    <img src="{{ public_path('img/2026.jpeg') }}" alt="Logo de la alcaldía" class="logo">
                 </td>
             </tr>
         </table>
@@ -228,49 +229,50 @@
             <td class="information">
                 <p>
                     <span class="field-label">Nombre del paciente:</span><br>
-                    {{ $obj->nombre }}
+                    {{ $appointment->patient->user->full_name }}
                 </p>
 
                 <p>
                     <span class="field-label">CURP:</span><br>
-                    {{ $obj->curp }}
+                    {{ $appointment->patient->user->curp }}
                 </p>
 
                 <p>
                     <span class="field-label">Correo electrónico:</span><br>
-                    {{ $obj->correo }}
+                    {{ $appointment->patient->user->email }}
                 </p>
 
                 <p>
                     <span class="field-label">Teléfono:</span><br>
-                    {{ $obj->telefono }}
+                    {{ $appointment->patient->user->phone_number }}
                 </p>
 
                 <p>
                     <span class="field-label">Fecha de la cita:</span><br>
-                    {{ $obj->fecha_cita }}
+                    {{ $appointment->scheduled_at->locale('es')->isoFormat('dddd, DD \d\e MMMM \d\e\l YYYY') }}
                 </p>
 
                 <p>
                     <span class="field-label">Hora de la cita:</span><br>
-                    {{ $obj->hora_cita }}
+                    {{ $appointment->scheduled_at->locale('es')->isoFormat('H:mm') }}
                 </p>
 
                 <p>
                     <span class="field-label">Duración aproximada:</span><br>
-                    {{ $obj->duracion }}
+                    {{ $appointment->duration }} Minutos
                 </p>
             </td>
 
             <td class="profile">
-                <img src="perfil.jpg" alt="Fotografía del paciente" class="profile-image">
+                <img src="{{ storage_path('app/public/' . $appointment->patient->user->avatar_url) }}"
+                    alt="{{ $appointment->patient->user->name }}" class="profile-image">
 
-                <div class="tag tag-gold">
-                    Modalidad: {{ $obj->modalidad }}
+                <div class="tag {{ $appointment->modality == 'online' ? 'tag-blue' : 'tag-green' }}">
+                    Modalidad: {{ $modality[$appointment->modality] }}
                 </div>
 
-                <div class="tag tag-red">
-                    Estado: {{ $obj->estado }}
+                <div class="tag tag-gold">
+                    Estado: {{ $status[$appointment->status] }}
                 </div>
             </td>
         </tr>
@@ -283,10 +285,7 @@
         <div class="section-heading">Motivo de la cita:</div>
 
         <div class="reason">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit.
-            Deleniti, unde tempore a explicabo quas laborum officiis,
-            repellat magni ab similique accusamus. Maiores vel repudiandae
-            perferendis at reiciendis eius reprehenderit culpa.
+            {{ $appointment->reason }}
         </div>
     </div>
 
@@ -296,16 +295,17 @@
     <div class="professional keep-together">
         <h2>Profesional responsable:</h2>
 
-        <p><strong>Dr. Juan Pérez</strong></p>
+        <p><strong>{{ $appointment->psychologist->user->full_name }}</strong></p>
 
-        <img src="hacker.jpg" alt="Fotografía del profesional" class="professional-image">
+        <img src="{{ storage_path('app/public/' . $appointment->psychologist->user->avatar_url) }}"
+            alt="{{ $appointment->psychologist->user->name }}" class="professional-image">
 
         <div class="tag tag-gold">
-            Cédula profesional: {{ $obj->cedula_profesional }}
+            Cédula profesional: {{ $appointment->psychologist->professional_license }}
         </div>
 
         <div class="tag tag-red">
-            Especialidad: {{ $obj->especialidad }}
+            Especialidad: {{ $appointment->psychologist->specialty }}
         </div>
     </div>
 
