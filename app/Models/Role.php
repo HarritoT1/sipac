@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Policies\RolePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 /**
  * Class Role
@@ -26,6 +28,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  *
  * @package App\Models
  */
+
+#[UsePolicy(RolePolicy::class)]
 class Role extends Model
 {
 	use HasFactory;

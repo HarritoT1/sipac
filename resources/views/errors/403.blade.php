@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Página no encontrada</title>
+    <title>403 - Recurso no autorizado</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -281,12 +281,13 @@
     <div class="container">
         <div class="error-icon"></div>
         <h1 class="error-code">403</h1>
-        <h2 class="error-title">¡Ups! Este recurso es privado</h2>
+        <h2 class="error-title"> {{ $exception->getMessage() ?: 'No tienes permisos para acceder a esta sección.' }}
+        </h2>
         <p class="error-message">
             Parece que la página que intentas acceder es un recurso privado.
             ¡No te preocupes! Estamos aquí para ayudarte.
         </p>
-        <a href="javascript:history.back()" class="btn-home" class="element-animation">
+        <a href="{{ route('dashboard') }}" class="btn-home" class="element-animation">
             <span class="btn-icon">🥷🏿</span>
             Regresar
         </a>

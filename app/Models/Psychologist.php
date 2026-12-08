@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Policies\PsychologistPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 /**
  * Class Psychologist
@@ -30,6 +32,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  *
  * @package App\Models
  */
+
+#[UsePolicy(PsychologistPolicy::class)]
 class Psychologist extends Model
 {
 	use HasFactory;

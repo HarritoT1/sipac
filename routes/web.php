@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Role;
+use App\Models\SessionRecord;
 
 Route::get('/', function () {
     return view('login');
@@ -160,43 +162,43 @@ Route::middleware(['auth', 'verified'])->group(function () {
         }
     })->name('dashboard');
 
-    Route::delete('/delete-avatar/{user}', [UserController::class, 'deleteAvatar'])->where('user', '[0-9]+')->name('delete_avatar');
+    Route::delete('/delete-avatar/{user}', [UserController::class, 'deleteAvatar'])->where('user', '[0-9]+')->name('delete_avatar')->can('deleteAvatar', 'user');
 
     /*PSICOLOGOS*/
-    Route::get('/admin-detalle-usuario-psicologo/{psychologist}', [PsychologistController::class, 'show'])->name('admin_detalle_usuario_psicologo')->where('psychologist', '[0-9]+');
+    Route::get('/admin-detalle-usuario-psicologo/{psychologist}', [PsychologistController::class, 'show'])->name('admin_detalle_usuario_psicologo')->where('psychologist', '[0-9]+')->can('view', 'psychologist');
     /*PSICOLOGOS*/
 
     /*PACIENTES*/
-    Route::get('/admin-detalle-usuario-paciente/{patient}', [PatientController::class, 'show'])->name('admin_detalle_usuario_paciente')->where('patient', '[0-9]+');
+    Route::get('/admin-detalle-usuario-paciente/{patient}', [PatientController::class, 'show'])->name('admin_detalle_usuario_paciente')->where('patient', '[0-9]+')->can('view', 'patient');
 
-    Route::get('/admin-actualizar-paciente/{patient}', [PatientController::class, 'showUpdate'])->name('admin_actualizar_paciente')->where('patient', '[0-9]+');
+    Route::get('/admin-actualizar-paciente/{patient}', [PatientController::class, 'showUpdate'])->name('admin_actualizar_paciente')->where('patient', '[0-9]+')->can('showUpdate', 'patient');
 
-    Route::put('/update-patient/{patient}', [PatientController::class, 'update'])->name('update_patient')->where('patient', '[0-9]+');
+    Route::put('/update-patient/{patient}', [PatientController::class, 'update'])->name('update_patient')->where('patient', '[0-9]+')->can('update', 'patient');
     /*PACIENTES*/
 });
 
 /**** PATIENT ****/
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'can:accessPatientRoutes,App\Models\Role'])->group(function () {
     Route::get('/patient-dashboard', [PatientController::class, 'index'])->name('patient_dashboard');
 
-    Route::get('/reporte-cita/{appointment}', [AppointmentController::class, 'report'])->name('reporte_cita')->where('appointment', '[0-9]+');
+    Route::get('/reporte-cita/{appointment}', [AppointmentController::class, 'report'])->name('reporte_cita')->where('appointment', '[0-9]+')->can('report', 'appointment');
 });
 
 /*** PSYCHOLOGIST AND PATIENT */
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'can:accessPsychologistAndPatientRoutes,App\Models\Role'])->group(function () {
     /* CITAS */
-    Route::get('/query-appointment/{appointment}', [AppointmentController::class, 'show'])->name('query_appointment')->where('appointment', '[0-9]+');
+    Route::get('/query-appointment/{appointment}', [AppointmentController::class, 'show'])->name('query_appointment')->where('appointment', '[0-9]+')->can('show', 'appointment');
 
     Route::get('/psycho-citas', [AppointmentController::class, 'findAll'])->name('psycho_citas');
     /* CITAS */
 
     /* SESSIONS */
-    Route::get('/query-session/{sessionRecord}', [SessionRecordController::class, 'show'])->name('query_session')->where('sessionRecord', '[0-9]+');
+    Route::get('/query-session/{sessionRecord}', [SessionRecordController::class, 'show'])->name('query_session')->where('sessionRecord', '[0-9]+')->can('show', 'sessionRecord');
     /* SESSIONS */
 });
 
 /**** PSYCHOLOGIST ****/
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'can:accessPsychologistRoutes,App\Models\Role'])->group(function () {
     Route::get('/psycho-dashboard', [PsychologistController::class, 'index'])->name('psycho_dashboard');
 
     /* PACIENTES */
@@ -206,7 +208,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     /* PACIENTES */
 
     /* CITAS */
-    Route::delete('/delete-appointment/{appointment}', [AppointmentController::class, 'destroy'])->where('appointment', '[0-9]+')->name('delete_appointment');
+    Route::delete('/delete-appointment/{appointment}', [AppointmentController::class, 'destroy'])->where('appointment', '[0-9]+')->name('delete_appointment')->can('destroy', 'appointment');
 
     Route::get('/registrar-cita', function () {
         $userAuth = Auth::user();
@@ -226,9 +228,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/store-appointment', [AppointmentController::class, 'store'])->name('store_appointment');
 
-    Route::get('/update-appointment/{appointment}', [AppointmentController::class, 'showUpdate'])->name('update_appointment')->where('appointment', '[0-9]+');
+    Route::get('/update-appointment/{appointment}', [AppointmentController::class, 'showUpdate'])->name('update_appointment')->where('appointment', '[0-9]+')->can('showUpdate', 'appointment');
 
-    Route::put('/update-appointment/{appointment}', [AppointmentController::class, 'update'])->name('update_appointment')->where('appointment', '[0-9]+');
+    Route::put('/update-appointment/{appointment}', [AppointmentController::class, 'update'])->name('update_appointment')->where('appointment', '[0-9]+')->can('update', 'appointment');
     /* CITAS */
 
     /* SESSIONS */
@@ -244,26 +246,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
         $appointment->load('patient.user');
 
         return view('psychologist.psycho_registrar_session')->with('appointment', $appointment)->with('userAuth', $userAuth);
-    })->name('registrar_session')->where('appointment', '[0-9]+');
+    })->name('registrar_session')->where('appointment', '[0-9]+')->can('showCreateSession', 'appointment');
 
     Route::post('/store-session', [SessionRecordController::class, 'store'])->name('store_session');
 
-    Route::get('/update-session/{sessionRecord}', [SessionRecordController::class, 'showUpdate'])->name('update_session')->where('sessionRecord', '[0-9]+');
+    Route::get('/update-session/{sessionRecord}', [SessionRecordController::class, 'showUpdate'])->name('update_session')->where('sessionRecord', '[0-9]+')->can('showUpdate', 'sessionRecord');
 
-    Route::put('/update-session/{sessionRecord}', [SessionRecordController::class, 'update'])->name('update_session')->where('sessionRecord', '[0-9]+');
+    Route::put('/update-session/{sessionRecord}', [SessionRecordController::class, 'update'])->name('update_session')->where('sessionRecord', '[0-9]+')->can('update', 'sessionRecord');
 
-    Route::delete('/delete-session/{sessionRecord}', [SessionRecordController::class, 'destroy'])->where('sessionRecord', '[0-9]+')->name('delete_session');
+    Route::delete('/delete-session/{sessionRecord}', [SessionRecordController::class, 'destroy'])->where('sessionRecord', '[0-9]+')->name('delete_session')->can('destroy', 'sessionRecord');
     /* SESSIONS */
 });
 
 /**** ADMIN AND PSYCHOLOGIST ****/
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::delete('/delete-account/{user}', [UserController::class, 'destroy'])->where('user', '[0-9]+')->name('delete_account');
+Route::middleware(['auth', 'verified', 'can:accessAdminAndPsychologistRoutes,App\Models\Role'])->group(function () {
+    Route::delete('/delete-account/{user}', [UserController::class, 'destroy'])->where('user', '[0-9]+')->name('delete_account')->can('destroy', 'user');
 
     /*PSICOLOGOS*/
-    Route::get('/admin-actualizar-psicologo/{psychologist}', [PsychologistController::class, 'showUpdate'])->name('admin_actualizar_psicologo')->where('psychologist', '[0-9]+');
+    Route::get('/admin-actualizar-psicologo/{psychologist}', [PsychologistController::class, 'showUpdate'])->name('admin_actualizar_psicologo')->where('psychologist', '[0-9]+')->can('showUpdate', 'psychologist');
 
-    Route::put('/update-psychologist/{psychologist}', [PsychologistController::class, 'update'])->name('update_psychologist')->where('psychologist', '[0-9]+');
+    Route::put('/update-psychologist/{psychologist}', [PsychologistController::class, 'update'])->name('update_psychologist')->where('psychologist', '[0-9]+')->can('update', 'psychologist');
     /*PSICOLOGOS*/
 
     /*PACIENTES*/
@@ -294,7 +296,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 /**** ADMIN ****/
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'can:accessAdminRoutes,App\Models\Role'])->group(function () {
     Route::get('/admin-dashboard', [AdminController::class, 'index'])->name('admin_dashboard');
 
     Route::get('/admin-usuarios', [UserController::class, 'findAll'])->name('admin_usuarios');

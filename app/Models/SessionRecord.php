@@ -6,9 +6,11 @@
 
 namespace App\Models;
 
+use App\Policies\SessionRecordPolicy;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 /**
  * Class SessionRecord
@@ -28,6 +30,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  *
  * @package App\Models
  */
+
+#[UsePolicy(SessionRecordPolicy::class)]
 class SessionRecord extends Model
 {
 	use HasFactory;

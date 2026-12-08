@@ -286,7 +286,7 @@
             Parece que la página que buscas se ha perdido en el universo digital.
             ¡No te preocupes! Estamos aquí para ayudarte.
         </p>
-        <a href="javascript:history.back()" class="btn-home" class="element-animation">
+        <a href="{{ route('dashboard') }}" class="btn-home" class="element-animation">
             <span class="btn-icon">🏠</span>
             Regresar
         </a>

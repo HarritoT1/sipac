@@ -5,6 +5,9 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Http\Controllers\Helpers;
+use App\Models\Appointment;
+use App\Models\SessionRecord;
+use Illuminate\Support\Facades\Gate;
 
 class CreateSessionRecordRequest extends FormRequest
 {
@@ -13,6 +16,9 @@ class CreateSessionRecordRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        // Si tu Policy devuelve Response::deny('Mensaje'), Gate::authorize() lo captura y muestra en la vista 403.
+        Gate::authorize('store', [SessionRecord::class, Appointment::findOrFail($this->input('appointment_id'))]);
+
         return true;
     }
 

@@ -13,6 +13,8 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Policies\UserPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 /**
  * Class User
@@ -41,6 +43,8 @@ use Illuminate\Notifications\Messages\MailMessage;
  *
  * @package App\Models
  */
+
+#[UsePolicy(UserPolicy::class)]
 class User extends Authenticatable implements \Illuminate\Contracts\Auth\MustVerifyEmail
 {
 	use Notifiable;
